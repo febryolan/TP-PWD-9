@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Perpustakaan - CRUD</title>
+    <style>
+        :root {
+            --primary: #d81b60;
+            --primary-hover: #ad1457;
+            --bg-light: #fff0f5;
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --border-color: #f8bbd0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #666;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(216, 27, 96, 0.1);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #9e9e9e;
+            color: white;
+            display: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: #757575;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #fff8fa;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit {
+            background-color: #ff9800;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-edit:hover {
+            background-color: #f57c00;
+        }
+
+        .btn-delete {
+            background-color: #e53935;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-delete:hover {
+            background-color: #c62828;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Perpustakaan Digital</h1>
+        <p>Sistem Manajemen Koleksi Buku (Konsep CRUD)</p>
+    </header>
+
+    <!-- Form Create & Update -->
+    <div class="card">
+        <h2 id="form-title">Tambah Buku Baru</h2>
+        <form id="book-form">
+            <input type="hidden" id="book-id">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="judul">Judul Buku</label>
+                    <input type="text" id="judul" placeholder="Contoh: Algoritma & Pemrograman" required>
+                </div>
+                <div class="form-group">
+                    <label for="penulis">Penulis</label>
+                    <input type="text" id="penulis" placeholder="Contoh: Yolannnda" required>
+                </div>
+                <div class="form-group">
+                    <label for="edisi">Edisi / Cetakan</label>
+                    <input type="text" id="edisi" placeholder="Contoh: Edisi Ke-6" required>
+                </div>
+                <div class="form-group">
+                    <label for="stok">Jumlah Stok</label>
+                    <input type="number" id="stok" min="0" placeholder="Contoh: 12" required>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button type="submit" class="btn-primary" id="submit-btn">Simpan Buku</button>
+                <button type="button" class="btn-secondary" id="cancel-btn" onclick="resetForm()">Batal Edit</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabel Read, Update & Delete -->
+    <div class="card">
+        <h2>Daftar Koleksi Buku</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Judul Buku</th>
+                        <th>Penulis</th>
+                        <th>Edisi</th>
+                        <th>Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="book-list">
+                    <!-- Data buku akan dirender di sini oleh JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <div id="empty-message" class="empty-state" style="display: none;">
+            Belum ada data buku di perpustakaan. Silakan tambahkan buku baru di atas.
+        </div>
+    </div>
+</div>
+
+<script>
+    // Inisialisasi data awal dari localStorage atau data contoh jika kosong
+    let books = JSON.parse(localStorage.getItem('library_books')) || [
+        { id: 1, judul: "Pemrograman Web Dasar", penulis: "Budi Raharjo", edisi: "Edisi 2", stok: 10 },
+        { id: 2, judul: "Struktur Data & Java", penulis: "Abdul Kadir", edisi: "Edisi Revisi", stok: 5 }
+    ];
+
+    const bookForm = document.getElementById('book-form');
+    const bookList = document.getElementById('book-list');
+    const emptyMessage = document.getElementById('empty-message');
+    const formTitle = document.getElementById('form-title');
+    const submitBtn = document.getElementById('submit-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+
+    // Simpan ke localStorage
+    function saveToStorage() {
+        localStorage.setItem('library_books', JSON.stringify(books));
+    }
+
+    // 1. READ: Menampilkan daftar buku ke dalam tabel
+    function renderBooks() {
+        bookList.innerHTML = '';
+
+        if (books.length === 0) {
+            emptyMessage.style.display = 'block';
+            return;
+        } else {
+            emptyMessage.style.display = 'none';
+        }
+
+        books.forEach((book, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td><strong>${book.judul}</strong></td>
+                <td>${book.penulis}</td>
+                <td>${book.edisi}</td>
+                <td>${book.stok} eks</td>
+                <td class="action-btns">
+                    <button class="btn-edit" onclick="editBook(${book.id})">Edit / Update</button>
+                    <button class="btn-delete" onclick="deleteBook(${book.id})">Hapus</button>
+                </td>
+            `;
+            bookList.appendChild(row);
+        });
+    }
+
+    // 2. CREATE & 3. UPDATE: Menangani submit form
+    bookForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const id = document.getElementById('book-id').value;
+        const judul = document.getElementById('judul').value.trim();
+        const penulis = document.getElementById('penulis').value.trim();
+        const edisi = document.getElementById('edisi').value.trim();
+        const stok = parseInt(document.getElementById('stok').value);
+
+        if (id) {
+            // Proses UPDATE data yang sudah ada
+            const index = books.findIndex(b => b.id == id);
+            if (index !== -1) {
+                books[index] = { id: parseInt(id), judul, penulis, edisi, stok };
+            }
+        } else {
+            // Proses CREATE data buku baru
+            const newBook = {
+                id: Date.now(), // Menggunakan timestamp sebagai ID unik
+                judul,
+                penulis,
+                edisi,
+                stok
+            };
+            books.push(newBook);
+        }
+
+        saveToStorage();
+        renderBooks();
+        resetForm();
+    });
+
+    // Mengisi form saat tombol Edit diklik untuk proses UPDATE
+    function editBook(id) {
+        const book = books.find(b => b.id === id);
+        if (!book) return;
+
+        document.getElementById('book-id').value = book.id;
+        document.getElementById('judul').value = book.judul;
+        document.getElementById('penulis').value = book.penulis;
+        document.getElementById('edisi').value = book.edisi;
+        document.getElementById('stok').value = book.stok;
+
+        formTitle.textContent = "Update Data / Stok / Edisi Buku";
+        submitBtn.textContent = "Perbarui Buku";
+        cancelBtn.style.display = "inline-block";
+        
+        // Scroll halus ke atas menuju form
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 4. DELETE: Menghapus buku berdasarkan ID
+    function deleteBook(id) {
+        if (confirm("Apakah Anda yakin ingin menghapus buku ini dari daftar?")) {
+            books = books.filter(book => book.id !== id);
+            saveToStorage();
+            renderBooks();
+        }
+    }
+
+    // Reset form kembali ke mode Create
+    function resetForm() {
+        bookForm.reset();
+        document.getElementById('book-id').value = '';
+        formTitle.textContent = "Tambah Buku Baru";
+        submitBtn.textContent = "Simpan Buku";
+        cancelBtn.style.display = "none";
+    }
+
+    // Render data pertama kali saat halaman dimuat
+    renderBooks();
+</script>
+
+</body>
+</html>
